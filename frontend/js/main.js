@@ -1,4 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
+  renderBoard(MOCK_BOARD);
+
   const open = id => document.getElementById(id).classList.remove('hidden');
 
   document.getElementById('nav-rules').addEventListener('click', e => {

@@ -80,8 +80,8 @@ body {
 /* ===== основная панель ===== */
 
 .page {
-  max-width: 1000px;
-  margin: 40px auto 24px;
+  max-width: 860px;
+  margin: 26px auto 24px;
   padding: 0 16px;
 }
 
@@ -90,15 +90,15 @@ body {
   border: 2px solid;
   border-color: #f0f0f0 #4a4a5a #4a4a5a #f0f0f0;
   box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.4);
-  padding: 22px;
+  padding: 16px;
   display: flex;
-  gap: 30px;
+  gap: 22px;
 }
 
 /* ===== сайдбар ===== */
 
 .sidebar {
-  width: 190px;
+  width: 168px;
   flex-shrink: 0;
 }
 
@@ -193,7 +193,7 @@ body {
 .board {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+  gap: 10px;
 }
 
 .card {
@@ -204,10 +204,11 @@ body {
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.15);
   cursor: pointer;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 12px;
+  gap: 2px;
+  padding: 8px;
 }
 
 .card:hover {
@@ -247,8 +248,13 @@ body {
 }
 
 .card svg {
-  height: 80%;
-  flex: 1;
+  width: 88%;
+  height: auto;
+  flex: none;
+}
+
+.card:has(svg:nth-child(3)) svg {
+  width: 58%;
 }
 
 .message {

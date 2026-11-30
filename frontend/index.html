@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Set — настольная игра</title>
+  <link rel="icon" href="images/set_cards.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <img src="images/set_cards.png" alt="Set" class="logo-img">
+      <nav class="menu">
+        <a href="#" id="nav-new-game">Новая игра</a>
+        <a href="#" id="nav-rules">Правила</a>
+        <a href="#" id="nav-leaderboard">Рекорды</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="game-panel">
+      <aside class="sidebar">
+        <div class="controls">
+          <button id="btn-new-game" class="btn">Новая игра</button>
+          <button id="btn-add3" class="btn">Ещё 3 карты</button>
+          <button id="btn-hint" class="btn">Найти сет</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat">Осталось карт: <span id="deck-count">81</span></div>
+          <div class="stat">Время: <span id="timer">0</span> сек</div>
+          <div class="stat">Найдено сетов: <span id="found-sets">0</span></div>
+          <div class="stat">Счёт: <span id="score">0</span></div>
+          <div class="stat">Сетов на поле: <span id="sets-on-board">—</span></div>
+        </div>
+
+        <div class="last-set">
+          <p>Последний сет:</p>
+          <div class="mini-cards">
+            <div class="mini-card"></div>
+            <div class="mini-card"></div>
+            <div class="mini-card"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="board-area">
+        <div id="board" class="board">
+          <div class="card" data-index="0"></div>
+          <div class="card" data-index="1"></div>
+          <div class="card" data-index="2"></div>
+          <div class="card" data-index="3"></div>
+          <div class="card" data-index="4"></div>
+          <div class="card" data-index="5"></div>
+          <div class="card" data-index="6"></div>
+          <div class="card" data-index="7"></div>
+          <div class="card" data-index="8"></div>
+          <div class="card" data-index="9"></div>
+          <div class="card" data-index="10"></div>
+          <div class="card" data-index="11"></div>
+        </div>
+        <p id="message" class="message"></p>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal-rules" class="win-window hidden">
+    <div class="win-titlebar">
+      <span>Правила игры «Set»</span>
+      <button class="win-close" title="Закрыть">&#10005;</button>
+    </div>
+    <div class="win-body">
+      <p><b>Цель:</b> найти среди выложенных карт <b>сет</b> — три карты, у которых каждый признак либо полностью совпадает, либо полностью различается на всех трёх.</p>
+      <p><b>Признаки карты:</b></p>
+      <ul>
+        <li>Цвет: красный, зелёный, фиолетовый</li>
+        <li>Фигура: ромб, овал, волна</li>
+        <li>Количество: 1, 2 или 3</li>
+        <li>Заполнение: пустая, крапинка, закрашенная</li>
+      </ul>
+      <p>Если сета на поле нет — жми «Ещё 3 карты». Кнопка «Найти сет» подсветит один из сетов.</p>
+    </div>
+  </div>
+
+  <div id="modal-leaderboard" class="win-window hidden">
+    <div class="win-titlebar">
+      <span>Рекорды</span>
+      <button class="win-close" title="Закрыть">&#10005;</button>
+    </div>
+    <div class="win-body">
+      <ol id="leaderboard-list"></ol>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

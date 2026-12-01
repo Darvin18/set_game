@@ -38,3 +38,10 @@ class GameSession:
             return None
 
         return found_sets[0]
+
+    def add_three(self):
+        card_amount = min(3, self.deck.cards_left)
+        if card_amount == 0 or card_amount + len(self.board) > 21:
+            raise ValueError
+
+        self.board.extend(self.deck.draw(card_amount))

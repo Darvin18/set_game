@@ -1,4 +1,5 @@
 from .deck import Deck
+from .rules import is_set
 
 class GameSession:
     def __init__(self):
@@ -9,3 +10,24 @@ class GameSession:
 
     def board_json(self):
         return [card.to_dict() for card in self.board]
+
+    def check_set(self, i, j, k):
+        if len({i, j, k}) != 3:
+            return False
+        if not(0 <= i < len(self.board) and 0 <= j < len(self.board) and 0 <= k < len(self.board)):
+            return False
+        if is_set([self.board[i], self.board[j], self.board[k]]) == False:
+            return False
+
+        i, j, k = sorted((i, j, k), reverse=True)
+        self.board.pop(i)
+        self.board.pop(j)
+        self.board.pop(k)
+
+        self.score += 3
+        self.found_sets += 1
+
+        if len(self.board) < 12:
+            self.board.extend(self.deck.draw(12 - len(self.board)))
+
+        return True

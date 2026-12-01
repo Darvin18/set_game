@@ -45,3 +45,10 @@ class GameSession:
             raise ValueError
 
         self.board.extend(self.deck.draw(card_amount))
+
+    @property
+    def game_over(self):
+        if len(find_sets(self.board)) == 0 and self.deck.cards_left == 0:
+            return True
+
+        return False

@@ -42,7 +42,9 @@ Git-процесс: каждый работает в своей `feature/...` в
   `score`, `found_sets`.
 - `check_set(i, j, k)` → `True/False`; при True: +3 к score, +1 к found_sets,
   карты убираются, из колоды докладывается до 12 (если колода не пуста).
-- `add_three()` → +3 карты на поле (максимум 18; больше — ошибка).
+- `add_three()` → добавляет до 3 карт на поле. До добора выбрасывает `ValueError`,
+  если колода пуста или после добора на поле было бы больше 21 карты.
+  При 21 карте фронтенд скрывает кнопку «Ещё 3 карты» по правилам в `docs/api.md`.
 - `hint()` → кортеж индексов одного сета или `None`.
 - `board_json()` → `[card.to_dict() for card in board]`.
 - Свойство `game_over` — колода пуста И `find_sets(board)` пуст.
@@ -86,7 +88,8 @@ Git-процесс: каждый работает в своей `feature/...` в
 - `POST /api/game/{id}/check` body `{"indices": [i,j,k]}` →
   `{valid: true, score, board, deck_left, game_over}` или `{valid: false, score}`.
 - `POST /api/game/{id}/hint` → `{indices: [i,j,k]}` или `{indices: null}`.
-- `POST /api/game/{id}/add3` → `{board, deck_left}`; `400` при 18 картах/пустой колоде.
+- `POST /api/game/{id}/add3` → `{board, deck_left}`. Возвращает `400` при пустой
+  колоде или если после добора на поле было бы больше 21 карты.
 - `GET /api/leaderboard` → `{entries: [{name, score, time}]}` — топ-10 по score.
 - `POST /api/leaderboard` body `{name, score, time}` → `201 {"ok": true}`.
 - Leaderboard: **SQLite** (`sqlite3` из stdlib), файл `leaderboard.db`,

@@ -53,8 +53,8 @@
 ```json
 {
   "board": [ "...N карт..." ],
-  "deck_left": 69,
-  "score": 2,
+  "deck_left": 66,
+  "score": 3,
   "sets_on_board": 3,
   "game_over": false
 }
@@ -62,7 +62,8 @@
 `404` — игра не найдена.
 
 ### POST /api/game/{game_id}/check
-Проверяет выбранную тройку карт.
+Проверяет выбранную тройку карт. За найденный сет начисляется 3 очка.
+При неверном выборе счёт сохраняется.
 
 Запрос:
 ```json
@@ -76,7 +77,7 @@
 
 Ответ `200` (не сет):
 ```json
-{ "valid": false, "score": 2 }
+{ "valid": false, "score": 3 }
 ```
 
 ### POST /api/game/{game_id}/hint

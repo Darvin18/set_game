@@ -1,0 +1,374 @@
+:root {
+  --page-bg: #15206b;
+  --panel-bg: #ffffff;
+  --win-bg: #ece9d8;
+  --text: #20222a;
+  --muted: #5a6070;
+  --btn-border: #0e2a7a;
+  --card-border: #a0a0b8;
+  --selected-bg: #f6e7d3;
+  --selected-border: #c89050;
+  --hint: #1d9c8f;
+  --ok: #2e8b2e;
+  --err: #d42a1e;
+  --color-red: #d42a1e;
+  --color-green: #2e8b2e;
+  --color-purple: #5c4fb0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Tahoma, "MS Sans Serif", Geneva, Verdana, sans-serif;
+  font-size: 12px;
+  color: var(--text);
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 12px, transparent 12px 24px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.05) 0 12px, transparent 12px 24px),
+    var(--page-bg);
+  min-height: 100vh;
+}
+
+/* ===== шапка ===== */
+
+.topbar {
+  background: linear-gradient(#5a8de8 0%, #3a66c8 45%, #2a4fa8 55%, #1e3f9e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #0e1e4e;
+  position: relative;
+  z-index: 10;
+}
+
+.topbar-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 8px 20px 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 36px;
+}
+
+.logo-img {
+  height: 92px;
+  margin-bottom: -26px;
+  filter: drop-shadow(3px 3px 2px rgba(0, 0, 0, 0.45));
+}
+
+.menu {
+  padding-bottom: 10px;
+}
+
+.menu a {
+  color: #dbe4ff;
+  text-decoration: underline;
+  font-weight: bold;
+  font-size: 13px;
+  margin-right: 26px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.menu a:hover {
+  color: #ffffff;
+}
+
+.menu a:active {
+  color: #ffcc66;
+}
+
+/* ===== основная панель ===== */
+
+.page {
+  max-width: 860px;
+  margin: 26px auto 24px;
+  padding: 0 16px;
+}
+
+.game-panel {
+  background: var(--panel-bg);
+  border: 2px solid;
+  border-color: #f0f0f0 #4a4a5a #4a4a5a #f0f0f0;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.4);
+  padding: 16px;
+  display: flex;
+  gap: 22px;
+}
+
+/* ===== сайдбар ===== */
+
+.sidebar {
+  width: 168px;
+  flex-shrink: 0;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn {
+  width: 100%;
+  border: 1px solid var(--btn-border);
+  border-radius: 4px;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffffff;
+  cursor: pointer;
+  background: linear-gradient(#8fb8ff 0%, #4f83e8 48%, #2f5fd4 52%, #1c46b4 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 1px 1px 0 rgba(0, 0, 0, 0.3);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+
+.btn:hover {
+  filter: brightness(1.1);
+}
+
+.btn:active {
+  background: linear-gradient(#1c46b4 0%, #2f5fd4 52%, #4f83e8 100%);
+  box-shadow: inset 1px 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.btn:disabled {
+  filter: grayscale(0.85) brightness(0.92);
+  cursor: default;
+}
+
+.btn:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: -4px;
+}
+
+/* ===== статистика (утопленная панель как в Win9x) ===== */
+
+.stats {
+  margin-top: 18px;
+  background: var(--win-bg);
+  border: 2px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat span {
+  font-weight: bold;
+}
+
+.last-set {
+  margin-top: 16px;
+}
+
+.last-set p {
+  margin: 0 0 7px;
+  font-weight: bold;
+}
+
+.mini-cards {
+  display: flex;
+  gap: 8px;
+}
+
+.mini-card {
+  width: 44px;
+  height: 60px;
+  background: var(--panel-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 5px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* ===== поле карт ===== */
+
+.board-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.card {
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(#ffffff, #eef0f8);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px;
+}
+
+.card:hover {
+  border-color: #7070a0;
+}
+
+.card.selected {
+  background: var(--selected-bg);
+  border-color: var(--selected-border);
+  box-shadow: inset 0 0 0 2px #e8c890;
+}
+
+.card.hint {
+  border-color: var(--hint);
+  box-shadow: 0 0 0 3px rgba(29, 156, 143, 0.4);
+}
+
+.card.correct {
+  border-color: var(--ok);
+  animation: flash-ok 0.6s;
+}
+
+.card.wrong {
+  border-color: var(--err);
+  animation: shake 0.4s;
+}
+
+@keyframes flash-ok {
+  0%, 100% { box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.15); }
+  50% { box-shadow: 0 0 0 6px rgba(46, 139, 46, 0.4); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.card svg {
+  width: 88%;
+  height: auto;
+  flex: none;
+}
+
+.card:has(svg:nth-child(3)) svg {
+  width: 58%;
+}
+
+.message {
+  min-height: 1.4em;
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.message.ok {
+  color: var(--ok);
+}
+
+.message.err {
+  color: var(--err);
+}
+
+/* ===== окна в стиле Windows ===== */
+
+.win-window {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  background: var(--win-bg);
+  border: 1px solid #0a246a;
+  box-shadow: inset 0 0 0 1px #ffffff, 8px 8px 0 rgba(0, 0, 0, 0.4);
+  z-index: 100;
+}
+
+.win-titlebar {
+  background: linear-gradient(90deg, #0058e6 0%, #3a93ff 100%);
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 12px;
+  padding: 4px 4px 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
+  cursor: move;
+  user-select: none;
+}
+
+.win-close {
+  width: 21px;
+  height: 21px;
+  border: 1px solid #ffffff;
+  border-radius: 3px;
+  background: linear-gradient(#f0a892 0%, #d84e22 50%, #b83510 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.win-close:hover {
+  filter: brightness(1.15);
+}
+
+.win-body {
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.win-body ul {
+  margin: 6px 0;
+  padding-left: 22px;
+}
+
+#leaderboard-list {
+  margin: 0;
+  padding-left: 24px;
+  min-height: 40px;
+}
+
+.hidden {
+  display: none;
+}
+
+/* ===== мобилка ===== */
+
+@media (max-width: 720px) {
+  .logo-img {
+    height: 64px;
+    margin-bottom: -14px;
+  }
+
+  .game-panel {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+
+  .controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .controls .btn {
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .board {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+}

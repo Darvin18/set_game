@@ -1,5 +1,5 @@
 from .deck import Deck
-from .rules import is_set
+from .rules import is_set, find_sets
 
 class GameSession:
     def __init__(self):
@@ -31,3 +31,10 @@ class GameSession:
             self.board.extend(self.deck.draw(12 - len(self.board)))
 
         return True
+
+    def hint(self):
+        found_sets = find_sets(self.board)
+        if len(found_sets) == 0:
+            return None
+
+        return found_sets[0]

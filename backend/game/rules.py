@@ -1,3 +1,5 @@
+import itertools
+
 def is_set(cards):
     if len(cards) != 3:
         return False
@@ -9,3 +11,9 @@ def is_set(cards):
 
     return color_check and shape_check and count_check and fill_check
 
+def find_sets(board):
+    result_sets = []
+    for trio in itertools.combinations(range(len(board)), 3):
+        if is_set([board[i] for i in trio]):
+            result_sets.append(trio)
+    return result_sets

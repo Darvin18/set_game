@@ -6,7 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from backend.api.routes_game import router as game_router
 from backend.api.routes_score import router as score_router
 
-app = FastAPI()
+app = FastAPI(title="SET Game")
 app.include_router(game_router, prefix="/api")
 app.include_router(score_router, prefix="/api")
 

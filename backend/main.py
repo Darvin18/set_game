@@ -1,0 +1,14 @@
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+
+from backend.api.routes_game import router as game_router
+from backend.api.routes_score import router as score_router
+
+app = FastAPI()
+app.include_router(game_router, prefix="/api")
+app.include_router(score_router, prefix="/api")
+
+frontend_path = Path(__file__).resolve().parent.parent / "frontend"
+app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")

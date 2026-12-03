@@ -13,7 +13,7 @@ async def lifespan(application: FastAPI):
     yield
 
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(title="SET Game", lifespan=lifespan)
 app.state.leaderboard_path = Path(__file__).resolve().parent.parent / "leaderboard.db"
 app.include_router(game_router, prefix="/api")
 app.include_router(score_router, prefix="/api")

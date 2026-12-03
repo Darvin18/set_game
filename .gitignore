@@ -10,3 +10,4 @@ Thumbs.db
 dist/
 build/
 installer/output/
+/leaderboard.db*

@@ -96,10 +96,16 @@ function renderSymbol(shape, colorIdx, fill) {
     if (fill !== 2) {
       const inner = def.build();
       inner.setAttribute('fill', 'none');
-      inner.setAttribute('stroke', fill === 1 ? `url(#hatch-${colorIdx})` : 'url(#card-grad)');
+      inner.setAttribute('stroke', 'url(#card-grad)');
       inner.setAttribute('stroke-width', '8');
       inner.setAttribute('stroke-linecap', 'round');
       svg.appendChild(inner);
+      if (fill === 1) {
+        // The light interior shows through the gaps in the hatch.
+        const hatch = inner.cloneNode();
+        hatch.setAttribute('stroke', `url(#hatch-${colorIdx})`);
+        svg.appendChild(hatch);
+      }
     }
     return svg;
   }

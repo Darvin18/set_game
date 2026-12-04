@@ -1,3 +1,4 @@
+import argparse
 import os
 import threading
 import time
@@ -39,6 +40,14 @@ def open_browser_when_ready(server: uvicorn.Server) -> None:
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Запуск SET Game")
+    parser.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="Запустить сервер без открытия браузера.",
+    )
+    args = parser.parse_args()
+
     if os.name == "nt":
         local_app_data = os.environ.get("LOCALAPPDATA")
         data_root = Path(local_app_data) if local_app_data else Path.home() / "AppData" / "Local"
@@ -48,7 +57,8 @@ def main():
 
     config = uvicorn.Config(app, host=HOST, port=PORT)
     server = uvicorn.Server(config)
-    threading.Thread(target=open_browser_when_ready, args=(server,), daemon=True).start()
+    if not args.no_browser:
+        threading.Thread(target=open_browser_when_ready, args=(server,), daemon=True).start()
     server.run()
 
 

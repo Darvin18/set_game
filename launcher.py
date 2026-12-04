@@ -1,6 +1,8 @@
+import os
 import threading
 import time
 import webbrowser
+from pathlib import Path
 from urllib.request import ProxyHandler, build_opener
 
 import uvicorn
@@ -37,6 +39,13 @@ def open_browser_when_ready(server: uvicorn.Server) -> None:
 
 
 def main():
+    if os.name == "nt":
+        local_app_data = os.environ.get("LOCALAPPDATA")
+        data_root = Path(local_app_data) if local_app_data else Path.home() / "AppData" / "Local"
+        game_data = data_root / "SET Game"
+        game_data.mkdir(parents=True, exist_ok=True)
+        app.state.leaderboard_path = game_data / "leaderboard.db"
+
     config = uvicorn.Config(app, host=HOST, port=PORT)
     server = uvicorn.Server(config)
     threading.Thread(target=open_browser_when_ready, args=(server,), daemon=True).start()

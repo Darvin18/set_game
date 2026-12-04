@@ -103,11 +103,10 @@ Git-процесс: каждый работает в своей `feature/...` в
 - `POST /api/leaderboard` + `GET` → запись появилась в топе.
 
 ### Установщик (практика 4, ветка `feature/installer`)
-`installer/setup.iss` — скрипт **Inno Setup**: собирает `setup.exe`, который
-распаковывает приложение в `%ProgramFiles%/set_game` (backend + frontend +
-requirements.txt) и кладёт ярлык на `run.bat` — запуск
-`python -m uvicorn backend.main:app --port 8000` + открытие браузера.
-Сборка: `iscc installer/setup.iss`.
+PyInstaller собирает автономную папку SET Game для Windows 11 x64. Inno Setup
+упаковывает её в `SET-Game-Setup-x64.exe` и создаёт ярлык для запуска игры.
+Распределение задач, команды сборки и проверка для практик №4 и №5 описаны в
+[ТЗ на Windows-установщик](windows-installer.md).
 
 ---
 

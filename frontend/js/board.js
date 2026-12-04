@@ -1,25 +1,13 @@
-const MOCK_BOARD = [
-  { color: 0, shape: 0, count: 2, fill: 2 },
-  { color: 1, shape: 1, count: 0, fill: 0 },
-  { color: 2, shape: 2, count: 1, fill: 1 },
-  { color: 0, shape: 1, count: 1, fill: 1 },
-  { color: 1, shape: 2, count: 2, fill: 0 },
-  { color: 2, shape: 0, count: 0, fill: 2 },
-  { color: 0, shape: 2, count: 0, fill: 1 },
-  { color: 1, shape: 0, count: 2, fill: 1 },
-  { color: 2, shape: 1, count: 2, fill: 2 },
-  { color: 0, shape: 0, count: 1, fill: 0 },
-  { color: 1, shape: 1, count: 2, fill: 2 },
-  { color: 2, shape: 2, count: 0, fill: 0 },
-];
-
-let boardCards = [...MOCK_BOARD];
+let gameId = null;
+let boardCards = [];
 let selectedIndices = [];
 let locked = false;
+let foundSets = 0;
 
 function renderBoard(cards) {
   const board = document.getElementById('board');
   board.innerHTML = '';
+  board.style.setProperty('--cols', Math.ceil(cards.length / 3));
   cards.forEach((card, i) => {
     const el = renderCard(card);
     el.dataset.index = i;
@@ -33,28 +21,45 @@ function setMessage(text, cls = '') {
   msg.className = `message ${cls}`;
 }
 
-function updateStats() {
-  document.getElementById('sets-on-board').textContent = countSets(boardCards);
-}
-
-function isSet3(a, b, c) {
-  return ['color', 'shape', 'count', 'fill'].every(k => (a[k] + b[k] + c[k]) % 3 === 0);
-}
-
-function countSets(cards) {
-  let n = 0;
-  for (let i = 0; i < cards.length; i++) {
-    for (let j = i + 1; j < cards.length; j++) {
-      for (let k = j + 1; k < cards.length; k++) {
-        if (isSet3(cards[i], cards[j], cards[k])) n++;
-      }
-    }
+function applyStats(state) {
+  if (state.score !== undefined) {
+    document.getElementById('score').textContent = state.score;
   }
-  return n;
+  if (state.deck_left !== undefined) {
+    document.getElementById('deck-count').textContent = state.deck_left;
+  }
+  if (state.sets_on_board !== undefined) {
+    document.getElementById('sets-on-board').textContent = state.sets_on_board;
+  }
+}
+
+async function syncState() {
+  const state = await api.getState(gameId);
+  boardCards = state.board;
+  renderBoard(boardCards);
+  applyStats(state);
+  return state;
+}
+
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function startNewGame() {
+  const data = await api.newGame();
+  gameId = data.game_id;
+  boardCards = data.board;
+  selectedIndices = [];
+  foundSets = 0;
+  locked = false;
+  renderBoard(boardCards);
+  applyStats(data);
+  document.getElementById('found-sets').textContent = '0';
+  setMessage('');
 }
 
 function toggleSelect(el) {
-  if (locked) return;
+  if (locked || !gameId) return;
   const idx = Number(el.dataset.index);
   if (el.classList.contains('selected')) {
     el.classList.remove('selected');
@@ -67,28 +72,62 @@ function toggleSelect(el) {
   if (selectedIndices.length === 3) evaluateSelection();
 }
 
-function evaluateSelection() {
+async function evaluateSelection() {
   locked = true;
   const els = selectedIndices.map(i => document.querySelector(`.card[data-index="${i}"]`));
-  const [a, b, c] = selectedIndices.map(i => boardCards[i]);
-  const win = isSet3(a, b, c);
-  els.forEach(el => el.classList.add(win ? 'correct' : 'wrong'));
-  setMessage(win ? 'Это сет!' : 'Не сет', win ? 'ok' : 'err');
-  setTimeout(() => {
-    if (win) {
-      const score = document.getElementById('score');
-      const found = document.getElementById('found-sets');
-      score.textContent = Number(score.textContent) + 3;
-      found.textContent = Number(found.textContent) + 1;
-      boardCards = boardCards.filter((_, i) => !selectedIndices.includes(i));
-      renderBoard(boardCards);
-    } else {
-      els.forEach(el => el.classList.remove('wrong', 'selected'));
-    }
+  const res = await api.checkSet(gameId, selectedIndices);
+  els.forEach(el => el.classList.add(res.valid ? 'correct' : 'wrong'));
+  setMessage(res.valid ? 'Это сет!' : 'Не сет', res.valid ? 'ok' : 'err');
+  if (res.valid) {
+    foundSets++;
+    document.getElementById('found-sets').textContent = foundSets;
+    await delay(650);
+    const state = await syncState();
     selectedIndices = [];
     locked = false;
-    updateStats();
-  }, 650);
+    if (state.game_over) endGame(state.score);
+  } else {
+    applyStats(res);
+    await delay(650);
+    els.forEach(el => el.classList.remove('wrong', 'selected'));
+    selectedIndices = [];
+    locked = false;
+  }
+}
+
+async function addThree() {
+  if (locked || !gameId) return;
+  try {
+    await api.add3(gameId);
+    selectedIndices = [];
+    await syncState();
+    setMessage('');
+  } catch {
+    setMessage('Нельзя добавить карты', 'err');
+  }
+}
+
+async function showHint() {
+  if (locked || !gameId) return;
+  const res = await api.hint(gameId);
+  if (!res.indices) {
+    setMessage('Сетов на поле нет — жми «Ещё 3 карты»');
+    return;
+  }
+  res.indices.forEach(i => {
+    document.querySelector(`.card[data-index="${i}"]`)?.classList.add('hint');
+  });
+  setTimeout(() => {
+    document.querySelectorAll('.card.hint').forEach(el => el.classList.remove('hint'));
+  }, 2000);
+}
+
+function endGame(score) {
+  stopTimer();
+  const name = prompt(`Игра окончена! Счёт: ${score}. Введите имя для таблицы рекордов:`);
+  if (name) {
+    api.postScore({ name, score, time: elapsedSeconds }).then(refreshLeaderboard);
+  }
 }
 
 function initBoardInteractions() {
@@ -96,15 +135,4 @@ function initBoardInteractions() {
     const card = e.target.closest('.card');
     if (card) toggleSelect(card);
   });
-}
-
-function newGame() {
-  boardCards = [...MOCK_BOARD];
-  selectedIndices = [];
-  locked = false;
-  renderBoard(boardCards);
-  document.getElementById('score').textContent = '0';
-  document.getElementById('found-sets').textContent = '0';
-  setMessage('');
-  updateStats();
 }

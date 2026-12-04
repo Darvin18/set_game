@@ -3,3 +3,52 @@ name: Windows CI
 on:
   pull_request:
     branches: [develop]
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Скачать код проекта
+        uses: actions/checkout@v7
+      - name: Настроить Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Подготовить Inno Setup
+        shell: pwsh
+        run: |
+          $compiler = Get-Command ISCC.exe -CommandType Application -ErrorAction SilentlyContinue
+          if (-not $compiler) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) {
+              throw "Не удалось установить Inno Setup. Код выхода $LASTEXITCODE."
+            }
+            $compiler = Get-Command ISCC.exe -CommandType Application -ErrorAction SilentlyContinue
+          }
+          if (-not $compiler) {
+            throw 'Компилятор Inno Setup ISCC.exe не найден.'
+          }
+          Write-Host "Компилятор Inno Setup найден в $($compiler.Source)"
+      - name: Собрать и проверить установщик
+        shell: pwsh
+        run: |
+          Write-Host "Коммит $env:GITHUB_SHA"
+          ./ci.ps1
+      - name: Сохранить установщик
+        uses: actions/upload-artifact@v7
+        with:
+          name: SET-Game-Setup-x64
+          path: installer/output/SET-Game-Setup-x64.exe
+          if-no-files-found: error
+      - name: Сохранить журналы
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-ci-logs
+          path: build/ci-logs/
+          if-no-files-found: ignore

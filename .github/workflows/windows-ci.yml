@@ -1,1 +1,5 @@
+name: Windows CI
 
+on:
+  pull_request:
+    branches: [develop]

@@ -1,9 +1,46 @@
+import threading
+import time
+import webbrowser
+from urllib.request import ProxyHandler, build_opener
+
 import uvicorn
+
 from backend.main import app
 
 
+HOST = "127.0.0.1"
+PORT = 8000
+GAME_URL = f"http://{HOST}:{PORT}/"
+
+
+def open_browser_when_ready(server: uvicorn.Server) -> None:
+    opener = build_opener(ProxyHandler({}))
+    deadline = time.monotonic() + 10
+
+    while time.monotonic() < deadline and not server.should_exit:
+        if server.started:
+            try:
+                with opener.open(f"{GAME_URL}api/health", timeout=1) as response:
+                    ready = response.status == 200
+            except OSError:
+                ready = False
+
+            if ready and not server.should_exit:
+                if not webbrowser.open(GAME_URL):
+                    print(f"Откройте {GAME_URL} в браузере.")
+                return
+
+        time.sleep(0.1)
+
+    if not server.should_exit:
+        print(f"Игра не ответила за 10 секунд. Проверьте запуск сервера и откройте {GAME_URL}.")
+
+
 def main():
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    config = uvicorn.Config(app, host=HOST, port=PORT)
+    server = uvicorn.Server(config)
+    threading.Thread(target=open_browser_when_ready, args=(server,), daemon=True).start()
+    server.run()
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ let boardCards = [];
 let selectedIndices = [];
 let locked = false;
 let foundSets = 0;
+let deckLeft = 0;
 
 function renderBoard(cards) {
   const board = document.getElementById('board');
@@ -26,11 +27,19 @@ function applyStats(state) {
     document.getElementById('score').textContent = state.score;
   }
   if (state.deck_left !== undefined) {
+    deckLeft = state.deck_left;
     document.getElementById('deck-count').textContent = state.deck_left;
   }
   if (state.sets_on_board !== undefined) {
     document.getElementById('sets-on-board').textContent = state.sets_on_board;
   }
+  updateAdd3Button();
+}
+
+function updateAdd3Button() {
+  const addAmount = Math.min(3, deckLeft);
+  document.getElementById('btn-add3').disabled =
+    addAmount === 0 || boardCards.length + addAmount > 21;
 }
 
 async function syncState() {
@@ -48,14 +57,13 @@ function delay(ms) {
 async function startNewGame() {
   const data = await api.newGame();
   gameId = data.game_id;
-  boardCards = data.board;
   selectedIndices = [];
   foundSets = 0;
   locked = false;
-  renderBoard(boardCards);
-  applyStats(data);
   document.getElementById('found-sets').textContent = '0';
   setMessage('');
+  clearLastSet();
+  await syncState();
 }
 
 function toggleSelect(el) {
@@ -75,10 +83,12 @@ function toggleSelect(el) {
 async function evaluateSelection() {
   locked = true;
   const els = selectedIndices.map(i => document.querySelector(`.card[data-index="${i}"]`));
+  const trio = selectedIndices.map(i => boardCards[i]);
   const res = await api.checkSet(gameId, selectedIndices);
   els.forEach(el => el.classList.add(res.valid ? 'correct' : 'wrong'));
   setMessage(res.valid ? 'Это сет!' : 'Не сет', res.valid ? 'ok' : 'err');
   if (res.valid) {
+    renderLastSet(trio);
     foundSets++;
     document.getElementById('found-sets').textContent = foundSets;
     await delay(650);
@@ -120,6 +130,21 @@ async function showHint() {
   setTimeout(() => {
     document.querySelectorAll('.card.hint').forEach(el => el.classList.remove('hint'));
   }, 2000);
+}
+
+function renderLastSet(trio) {
+  document.querySelectorAll('.mini-card').forEach((slot, i) => {
+    slot.innerHTML = '';
+    if (!trio[i]) return;
+    const card = renderCard(trio[i]);
+    while (card.firstChild) slot.appendChild(card.firstChild);
+  });
+}
+
+function clearLastSet() {
+  document.querySelectorAll('.mini-card').forEach(slot => {
+    slot.innerHTML = '';
+  });
 }
 
 function endGame(score) {

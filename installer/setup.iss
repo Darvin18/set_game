@@ -16,7 +16,8 @@ PrivilegesRequiredOverridesAllowed=dialog
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-UninstallDisplayIcon={app}\{#AppExeName}
+SetupIconFile=set-game.ico
+UninstallDisplayIcon={app}\set-game.ico
 
 [Languages]
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
@@ -24,9 +25,10 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
 Source: "..\dist\SETGame\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "set-game.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\SET Game"; Filename: "{app}\{#AppExeName}"
+Name: "{group}\SET Game"; Filename: "{app}\{#AppExeName}"; IconFilename: "{app}\set-game.ico"
 Name: "{group}\Удалить SET Game"; Filename: "{uninstallexe}"
 
 [Run]

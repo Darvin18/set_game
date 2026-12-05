@@ -142,6 +142,14 @@ body {
   outline-offset: -4px;
 }
 
+.btn-customize {
+  background: linear-gradient(90deg, #d42a1e 0%, #2e8b2e 50%, #5c4fb0 100%);
+}
+
+.btn-customize:active {
+  background: linear-gradient(90deg, #5c4fb0 0%, #2e8b2e 50%, #d42a1e 100%);
+}
+
 /* ===== статистика (утопленная панель как в Win9x) ===== */
 
 .stats {
@@ -340,6 +348,38 @@ body {
 .win-body ul {
   margin: 6px 0;
   padding-left: 22px;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.color-row input[type="color"] {
+  width: 48px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #7f9db9;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.bg-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-file {
+  width: auto;
+  padding: 4px 12px;
+  display: inline-block;
+}
+
+#btn-reset-colors {
+  width: 100%;
+  margin-top: 6px;
 }
 
 #leaderboard-list {

@@ -4,6 +4,7 @@ let selectedIndices = [];
 let locked = false;
 let foundSets = 0;
 let deckLeft = 0;
+let lastSetTrio = null;
 
 function renderBoard(cards) {
   const board = document.getElementById('board');
@@ -133,6 +134,7 @@ async function showHint() {
 }
 
 function renderLastSet(trio) {
+  lastSetTrio = trio;
   document.querySelectorAll('.mini-card').forEach((slot, i) => {
     slot.innerHTML = '';
     if (!trio[i]) return;
@@ -142,9 +144,16 @@ function renderLastSet(trio) {
 }
 
 function clearLastSet() {
+  lastSetTrio = null;
   document.querySelectorAll('.mini-card').forEach(slot => {
     slot.innerHTML = '';
   });
+}
+
+function repaintCards() {
+  selectedIndices = [];
+  renderBoard(boardCards);
+  if (lastSetTrio) renderLastSet(lastSetTrio);
 }
 
 function endGame(score) {

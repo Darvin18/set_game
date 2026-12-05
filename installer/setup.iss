@@ -15,7 +15,7 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 Compression=lzma2
 SolidCompression=yes
-WizardStyle=modern
+WizardStyle=modern stellar
 SetupIconFile=set-game.ico
 UninstallDisplayIcon={app}\set-game.ico
 

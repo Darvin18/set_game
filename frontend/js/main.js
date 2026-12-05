@@ -51,10 +51,77 @@ document.addEventListener('DOMContentLoaded', () => {
     startTimer();
   };
 
+  document.getElementById('btn-customize').addEventListener('click', () => {
+    open('modal-customize');
+  });
+
+  CARD_COLORS.forEach((color, i) => {
+    const input = document.getElementById(`card-color-${i}`);
+    input.value = color;
+    input.addEventListener('input', () => {
+      setCardColor(i, input.value);
+      repaintCards();
+    });
+  });
+
+  const BG_KEY = 'custom-bg';
+
+  const applyBackground = dataUrl => {
+    document.body.style.backgroundImage = `url("${dataUrl}")`;
+    document.body.style.backgroundSize = 'cover';
+    document.body.style.backgroundPosition = 'center';
+    document.body.style.backgroundAttachment = 'fixed';
+  };
+
+  const clearBackground = () => {
+    ['backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundAttachment']
+      .forEach(p => document.body.style.removeProperty(p.replace(/[A-Z]/g, c => '-' + c.toLowerCase())));
+  };
+
+  const savedBg = localStorage.getItem(BG_KEY);
+  if (savedBg) applyBackground(savedBg);
+
+  document.getElementById('bg-upload').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      applyBackground(reader.result);
+      try {
+        localStorage.setItem(BG_KEY, reader.result);
+      } catch {
+        setMessage('Фон применён, но файл слишком большой для сохранения', 'err');
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('btn-clear-bg').addEventListener('click', () => {
+    clearBackground();
+    localStorage.removeItem(BG_KEY);
+    document.getElementById('bg-upload').value = '';
+  });
+
+  document.getElementById('btn-reset-colors').addEventListener('click', () => {
+    resetCardColors();
+    CARD_COLORS.forEach((c, i) => {
+      document.getElementById(`card-color-${i}`).value = c;
+    });
+    repaintCards();
+  });
+
   document.getElementById('nav-new-game').addEventListener('click', restart);
   document.getElementById('btn-new-game').addEventListener('click', restart);
   document.getElementById('btn-add3').addEventListener('click', addThree);
   document.getElementById('btn-hint').addEventListener('click', showHint);
+
+  let logoClicks = 0;
+  document.querySelector('.logo-img').addEventListener('click', () => {
+    if (++logoClicks === 10) {
+      open('modal-easter');
+      logoClicks = 0;
+    }
+  });
 
   document.querySelectorAll('.win-close').forEach(btn => {
     btn.addEventListener('click', () => btn.closest('.win-window').classList.add('hidden'));

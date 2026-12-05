@@ -1,17 +1,19 @@
 ﻿param(
-    [Parameter(Mandatory = $true)]
+    [Parameter(Mandatory = $true)] # нужно чтоб обязательный параметр был
     [string]$InstallerPath,
 
     [Parameter(Mandatory = $true)]
     [string]$LogDir
 )
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop" # чтоб скриптик падал
 
-$InstallerPath = (Resolve-Path $InstallerPath).Path
+$InstallerPath = (Resolve-Path $InstallerPath).Path # превращает в абсолютный путь
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $LogDir = (Resolve-Path $LogDir).Path
 
+# в temp кидаем для проверки. Чтобы если у нас была уже игра установлена она на свежей
+# сборке тестила
 $installDir = Join-Path $env:TEMP ("set-game-install-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $installDir | Out-Null
 

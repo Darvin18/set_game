@@ -1,6 +1,28 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-const CARD_COLORS = ['#d42a1e', '#2e8b2e', '#5c4fb0'];
+const DEFAULT_CARD_COLORS = ['#d42a1e', '#2e8b2e', '#5c4fb0'];
+const CARD_COLORS = loadCardColors();
+
+function loadCardColors() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('card-colors'));
+    if (Array.isArray(saved) && saved.length === 3 && saved.every(c => /^#[0-9a-f]{6}$/i.test(c))) {
+      return saved.slice();
+    }
+  } catch {}
+  return DEFAULT_CARD_COLORS.slice();
+}
+
+function setCardColor(idx, hex) {
+  CARD_COLORS[idx] = hex;
+  const line = document.querySelector(`#hatch-${idx} line`);
+  if (line) line.setAttribute('stroke', hex);
+  localStorage.setItem('card-colors', JSON.stringify(CARD_COLORS));
+}
+
+function resetCardColors() {
+  DEFAULT_CARD_COLORS.forEach((c, i) => setCardColor(i, c));
+}
 
 const SHAPES = [
   {

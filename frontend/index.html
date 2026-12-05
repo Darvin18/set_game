@@ -26,6 +26,7 @@
           <button id="btn-new-game" class="btn">Новая игра</button>
           <button id="btn-add3" class="btn">Ещё 3 карты</button>
           <button id="btn-hint" class="btn">Найти сет</button>
+          <button id="btn-customize" class="btn btn-customize">Кастомизация</button>
         </div>
 
         <div class="stats">
@@ -78,6 +79,38 @@
     </div>
     <div class="win-body">
       <ol id="leaderboard-list"></ol>
+    </div>
+  </div>
+
+  <div id="modal-customize" class="win-window hidden">
+    <div class="win-titlebar">
+      <span>Цвета карт</span>
+      <button class="win-close" title="Закрыть">&#10005;</button>
+    </div>
+    <div class="win-body">
+      <div class="color-row"><span>Цвет 1 (красный)</span><input type="color" id="card-color-0"></div>
+      <div class="color-row"><span>Цвет 2 (зелёный)</span><input type="color" id="card-color-1"></div>
+      <div class="color-row"><span>Цвет 3 (фиолетовый)</span><input type="color" id="card-color-2"></div>
+      <div class="color-row">
+        <span>Фон сайта</span>
+        <span class="bg-actions">
+          <label class="btn btn-file" for="bg-upload">Выбрать…</label>
+          <button id="btn-clear-bg" class="btn btn-file">Убрать</button>
+        </span>
+        <input type="file" id="bg-upload" accept="image/*" hidden>
+      </div>
+      <button id="btn-reset-colors" class="btn">Сбросить по умолчанию</button>
+    </div>
+  </div>
+
+  <div id="modal-easter" class="win-window hidden">
+    <div class="win-titlebar">
+      <span>Пасхалка!</span>
+      <button class="win-close" title="Закрыть">&#10005;</button>
+    </div>
+    <div class="win-body">
+      <p><b>Вы кликнули по логотипу 10 раз.</b> Это почти сет — не хватило всего одного клика до трёх полных троек.</p>
+      <p>Математический факт: из 81 карты можно выложить максимум <b>20 карт</b> без единого сета. Так что если «сетов нет» при 21 карте на поле — игра врёт.</p>
     </div>
   </div>
 

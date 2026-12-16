@@ -5,7 +5,7 @@
   <aside class="sidebar">
     <div class="controls">
       {% if joined %}
-        <a class="btn" href="/play/?project_id={{ project.pk }}">{% if project.status == 'open' %}Играть в SET{% else %}Продолжить партию{% endif %}</a>
+        <a class="btn" href="/play/?project_id={{ project.pk }}">{% if project.status == 'open' %}Начать тренировку{% else %}Продолжить партию{% endif %}</a>
       {% endif %}
       {% if user == project.owner %}
         <a class="btn" href="{% url 'edit' project.pk %}">Редактировать</a>
@@ -21,6 +21,17 @@
       <div class="{{ project.status }}">Запись {{ project.get_status_display|lower }}</div>
       <div>Создана <time>{{ project.created_at|date:"d.m.Y" }}</time></div>
     </div>
+    <div class="stats">
+      <strong>Цель тренировки</strong>
+      {% if training %}
+        <div>Личный прогресс: {{ training.best }} из {{ training.goal }}</div>
+        {% if training.completed %}
+          <strong class="training-complete">Цель выполнена</strong>
+        {% endif %}
+      {% else %}
+        <div>Сетов за партию: {{ project.sets_goal }}</div>
+      {% endif %}
+    </div>
   </aside>
   <div class="board-area">
     <article class="sheet">
@@ -33,13 +44,37 @@
         <div class="description">{{ project.description|linebreaks }}</div>
       {% endif %}
     </article>
-    {% if user == project.owner %}
-      <h2>Участники</h2>
-      <div class="grid">
-        {% for player in project.participants.all %}
-          <div class="panel">{% include "person.html" %}</div>
-        {% endfor %}
+    <h2>Статистика участников</h2>
+    {% if statistics %}
+      <div class="training-table" tabindex="0" aria-label="Статистика участников">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Игрок</th>
+              <th scope="col">Цель</th>
+              <th scope="col">Всего сетов</th>
+              <th scope="col">Партий завершено</th>
+              <th scope="col">Время (мин:сек)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in statistics %}
+              <tr>
+                <th scope="row">{% include "person.html" with player=row.player %}</th>
+                <td>
+                  {{ row.best }} из {{ project.sets_goal }}
+                  {% if row.completed %}<br><strong class="training-complete">Выполнена</strong>{% endif %}
+                </td>
+                <td>{{ row.sets }}</td>
+                <td>{{ row.finished }} из {{ row.attempts }}</td>
+                <td>{{ row.time }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       </div>
+    {% else %}
+      <p>Пока нет участников.</p>
     {% endif %}
   </div>
 </div>

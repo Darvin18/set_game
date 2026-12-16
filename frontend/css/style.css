@@ -167,6 +167,10 @@ body {
   font-weight: bold;
 }
 
+.training-complete {
+  color: #17641d;
+}
+
 .last-set {
   margin-top: 16px;
 }

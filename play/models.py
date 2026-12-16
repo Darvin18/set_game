@@ -19,6 +19,7 @@ class Game(models.Model):
     score = models.PositiveIntegerField(default=0)
     found_sets = models.PositiveIntegerField(default=0)
     started_at = models.DateTimeField(default=timezone.now)
+    last_move_at = models.DateTimeField(null=True)
     finished_at = models.DateTimeField(null=True)
     published_at = models.DateTimeField(null=True)
 
@@ -35,8 +36,10 @@ class Game(models.Model):
         self.deck = session.deck.to_list()
         self.score = session.score
         self.found_sets = session.found_sets
+        if not self._state.adding:
+            self.last_move_at = timezone.now()
         if session.game_over and not self.finished_at:
-            self.finished_at = timezone.now()
+            self.finished_at = self.last_move_at or self.started_at
         self.save()
 
     def seconds(self):

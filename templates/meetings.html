@@ -18,7 +18,7 @@
           {% endif %}
         </div>
         <h2><a href="{% url 'detail' project.pk %}">{{ project.name }}</a></h2>
-        <p>{{ project.description|truncatechars:130 }}</p>
+        <p>{{ project.description|truncatechars:130 }}<br>Сетов за партию: {{ project.sets_goal }}</p>
         {% include "person.html" with player=project.owner %}
         <time>{{ project.created_at|date:"d.m.Y" }}</time>
       </article>

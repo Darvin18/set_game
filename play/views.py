@@ -58,7 +58,7 @@ def not_found():
 
 
 def game_data(game):
-    return {
+    data = {
         "game_id": str(game.id),
         "board": game.board,
         "deck_left": len(game.deck),
@@ -70,6 +70,9 @@ def game_data(game):
         "published": game.published_at is not None,
         "guest": bool(game.guest_key),
     }
+    if game.project_id is not None and game.player_id is not None:
+        data["training"] = game.project.training_progress(game.player_id)
+    return data
 
 
 @require_POST

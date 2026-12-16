@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django.test import Client, TestCase
+from django.utils import timezone
 
 from backend.game.card import Card
 from projects.models import Project
@@ -71,3 +74,66 @@ class GameTests(TestCase):
         self.client.force_login(boris)
         self.assertEqual(self.client.post(url, data, content_type="application/json").status_code, 409)
         self.assertEqual(self.client.post(board + "/add3").status_code, 200)
+
+    def test_training_uses_best_attempt_for_this_player_and_meeting(self):
+        anna = User.objects.create_user("a@example.com", name="Анна", surname="Ли", avatar="a.png")
+        boris = User.objects.create_user("b@example.com", name="Борис", surname="Ли", avatar="b.png")
+        project = Project.objects.create(name="Тренировка", owner=anna, sets_goal=1)
+        project.participants.add(anna, boris)
+        self.game.player = anna
+        self.game.found_sets = 12
+        self.game.save()
+
+        self.client.force_login(anna)
+        new_url = "/api/game/new"
+        data = {"project_id": project.pk}
+        attempt = self.client.post(new_url, data, content_type="application/json").json()
+        self.assertEqual(attempt["training"], {"goal": 1, "best": 0, "completed": False})
+        game = Game.objects.get(pk=attempt["game_id"])
+        game.board = [Card(0, shape, count, 0).to_dict() for shape in range(2) for count in range(3)]
+        game.deck = []
+        game.save()
+
+        url = "/api/game/" + attempt["game_id"]
+        checked = self.client.post(url + "/check", {"indices": [0, 1, 2]}, content_type="application/json").json()
+        self.assertFalse(checked["game_over"])
+        self.assertEqual(checked["training"], {"goal": 1, "best": 1, "completed": True})
+        self.assertEqual(self.client.get(url).json()["training"], checked["training"])
+        self.assertContains(self.client.get(f"/projects/{project.pk}/"), "Цель выполнена")
+
+        restarted = self.client.post(new_url, data, content_type="application/json").json()
+        self.assertEqual(restarted["found_sets"], 0)
+        self.assertEqual(restarted["training"], checked["training"])
+        self.client.force_login(boris)
+        room = self.client.get(f"/projects/{project.pk}/")
+        self.assertEqual(room.context["training"], {"goal": 1, "best": 0, "completed": False})
+        self.assertNotContains(room, "Цель выполнена")
+        self.assertContains(room, "Выполнена")
+
+    def test_training_statistics_visible_to_guests(self):
+        anna = User.objects.create_user("a@example.com", name="Анна", surname="Ли", avatar="a.png")
+        boris = User.objects.create_user("b@example.com", name="Борис", surname="Ли", avatar="b.png")
+        outsider = User.objects.create_user("c@example.com", name="Чужой", surname="Ли", avatar="c.png")
+        project = Project.objects.create(name="Тренировка", owner=anna, sets_goal=3)
+        project.participants.add(anna, boris)
+        start = timezone.now() - timedelta(hours=1)
+        Game.objects.create(project=project, player=anna, found_sets=3, board=[], deck=[],
+                            started_at=start, finished_at=start + timedelta(seconds=55))
+        Game.objects.create(project=project, player=anna, found_sets=2, board=[], deck=[],
+                            started_at=start, last_move_at=start + timedelta(seconds=12))
+        Game.objects.create(project=project, player=anna, board=[], deck=[], started_at=start)
+        Game.objects.create(project=project, player=outsider, found_sets=10, board=[], deck=[])
+        Game.objects.create(player=anna, found_sets=10, board=[], deck=[])
+
+        response = self.client.get(f"/projects/{project.pk}/")
+        self.assertContains(response, "Статистика участников")
+        self.assertNotContains(response, outsider.name)
+        first, second = response.context["statistics"]
+        self.assertEqual(first, {
+            "player": anna, "best": 3, "completed": True,
+            "sets": 5, "attempts": 3, "finished": 1, "time": "1:07",
+        })
+        self.assertEqual(second, {
+            "player": boris, "best": 0, "completed": False,
+            "sets": 0, "attempts": 0, "finished": 0, "time": "0:00",
+        })

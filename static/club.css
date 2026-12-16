@@ -144,6 +144,22 @@ h2 { margin: 16px 0 8px; font-size: 15px; }
   background: #ffe8df;
   box-shadow: inset 1px 1px 2px #8e5a4d;
 }
+.training-table { overflow-x: auto; }
+.training-table table {
+  width: 100%;
+  min-width: 435px;
+  border-collapse: collapse;
+  border: 1px solid var(--card-border);
+}
+.training-table th, .training-table td {
+  padding: 6px 8px;
+  border: 1px solid #c4c7d8;
+  text-align: left;
+}
+.training-table thead { background: var(--win-bg); }
+.training-table tbody tr:nth-child(even) { background: #eef0f8; }
+.training-table .person { min-width: 85px; }
+
 .pages { justify-content: center; margin: 16px 0 0; }
 .empty { grid-column: 1 / -1; padding: 18px; text-align: center; }
 .empty h2 { margin-top: 0; }

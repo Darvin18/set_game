@@ -31,6 +31,12 @@ function applyStats(state) {
     deckLeft = state.deck_left;
     document.getElementById('deck-count').textContent = state.deck_left;
   }
+  if (state.training) {
+    const training = state.training;
+    document.getElementById('training').classList.remove('hidden');
+    document.getElementById('training-progress').textContent = `${training.best} из ${training.goal}`;
+    document.getElementById('training-complete').classList.toggle('hidden', !training.completed);
+  }
   if (state.sets_on_board !== undefined) {
     document.getElementById('sets-on-board').textContent = state.sets_on_board;
   }
@@ -115,7 +121,7 @@ async function checkSelection() {
     foundSets++;
     document.getElementById('found-sets').textContent = foundSets;
     await delay(650);
-    const state = await syncState();
+    const state = await syncState(webGame ? res : null);
     selectedIndices = [];
     if (state.game_over) await endGame(state);
   } else {
@@ -130,9 +136,9 @@ async function addThree() {
   if (locked || !gameId) return;
   locked = true;
   try {
-    await api.add3(gameId);
+    const res = await api.add3(gameId);
     selectedIndices = [];
-    const state = await syncState();
+    const state = await syncState(webGame ? res : null);
     setMessage('');
     if (state.game_over) await endGame(state);
   } catch (error) {

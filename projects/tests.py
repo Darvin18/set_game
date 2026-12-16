@@ -12,7 +12,7 @@ class MeetingTests(TestCase):
         self.boris = User.objects.create_user("boris@example.com", name="Борис", surname="Орлов")
         self.vera = User.objects.create_user("vera@example.com", name="Вера", surname="Петрова")
         self.client.force_login(self.anna)
-        self.client.post("/projects/create-project/", {"name": "Вечер", "status": "open"})
+        self.client.post("/projects/create-project/", {"name": "Вечер", "sets_goal": 5, "status": "open"})
         self.meeting = Project.objects.get()
         self.url = f"/projects/{self.meeting.pk}/"
 
@@ -105,3 +105,20 @@ class MeetingTests(TestCase):
         self.assertEqual(self.client.get(f"{url}{ivan.pk}/change/").status_code, 200)
         self.assertEqual(self.client.get(f"{url}{ivan.pk}/password/").status_code, 200)
         self.assertEqual(self.client.get(f"/admin/projects/project/{self.meeting.pk}/change/").status_code, 200)
+
+    def test_sets_goal_create_and_edit(self):
+        name = "Найди сеты"
+        url = "/projects/create-project/"
+        for value in ["", 0, 28, "1.5"]:
+            with self.subTest(value=value):
+                response = self.client.post(url, {"name": name, "status": "open", "sets_goal": value})
+                self.assertIn("sets_goal", response.context["form"].errors)
+        response = self.client.post(url, {"name": name, "status": "open", "sets_goal": 3})
+        project = Project.objects.get(name=name)
+        self.assertEqual(project.sets_goal, 3)
+        self.assertRedirects(response, f"/projects/{project.pk}/")
+        self.assertContains(self.client.get("/projects/list/"), "Сетов за партию: 3")
+
+        self.client.post(f"/projects/{project.pk}/edit/", {"name": name, "status": "open", "sets_goal": 7})
+        project.refresh_from_db()
+        self.assertEqual(project.sets_goal, 7)

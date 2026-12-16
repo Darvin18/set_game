@@ -3,7 +3,7 @@ from pathlib import Path
 project_root = Path(SPECPATH).resolve().parent
 
 analysis = Analysis(
-    [str(project_root / "launcher.py")],
+    [str(project_root / "launcher_windows.py")],
     pathex=[str(project_root)],
     datas=[(str(project_root / "frontend"), "frontend")],
 )

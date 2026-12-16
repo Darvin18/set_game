@@ -8,26 +8,19 @@
 
 ## Если локальное окружение уже подготовлено
 
-Команды выполняются из корня репозитория, где лежит `manage.py`. Для подготовленного окружения Linux с каталогами `.pgdata` и `.venv-web` сначала проверьте состояние отдельной PostgreSQL 17.
+В папке с `launcher.py` запустите одну команду.
 
 ```bash
-/usr/lib/postgresql/17/bin/pg_ctl -D .pgdata status
+python3 launcher.py
 ```
 
-Если сервер базы остановлен, запустите его.
+В активированном окружении можно использовать `python launcher.py`. Для PyCharm выберите интерпретатор `.venv-web/bin/python` и запустите файл `launcher.py`.
 
-```bash
-/usr/lib/postgresql/17/bin/pg_ctl -D .pgdata -l .pgdata/server.log start
-```
+Лаунчер использует окружение `.venv-web`, запускает локальную базу из `.pgdata` при необходимости и открывает [встречи SET](http://127.0.0.1:8015/projects/list/). При повторном запуске откроется уже работающий сайт. Для запуска без браузера добавьте `--no-browser`. Остановить веб-сервер можно сочетанием Ctrl+C в первом терминале.
 
-Запуск Django и создание личного администратора (один раз, пароль задаётся в терминале):
+[Быстрая игра](http://127.0.0.1:8015/play/) доступна без регистрации. Для доступа в [админку](http://127.0.0.1:8015/admin/) можно один раз создать администратора командой `.venv-web/bin/python manage.py createsuperuser`.
 
-```bash
-.venv-web/bin/python manage.py createsuperuser
-.venv-web/bin/python manage.py runserver 127.0.0.1:8015
-```
-
-Откройте [встречи](http://127.0.0.1:8015/), [игру](http://127.0.0.1:8015/play/) или [админку](http://127.0.0.1:8015/admin/). Django останавливается комбинацией Ctrl+C. Отдельная база останавливается командой `/usr/lib/postgresql/17/bin/pg_ctl -D .pgdata stop`. Локальный кластер использует Unix-сокет в каталоге проекта. Его путь указан в локальном `.env` и в `.pgdata/postgresql.conf`.
+Локальный кластер PostgreSQL 17 продолжает работать после остановки Django. Для его остановки в Linux используйте `/usr/lib/postgresql/17/bin/pg_ctl -D .pgdata stop`. Путь к сокету указан в `.env` и `.pgdata/postgresql.conf`. При подключении к обычной системной или удалённой БД запускайте её отдельно.
 
 ## Установка на другом компьютере
 
@@ -49,7 +42,7 @@ python -c "import secrets; print(secrets.token_urlsafe(50))"
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py demo
-python manage.py runserver 127.0.0.1:8015
+python launcher.py
 ```
 
 Команда `demo` работает при `DEBUG=1` и создаёт три обычных аккаунта и четыре встречи. При повторном запуске она сообщает, что адреса заняты. Пропустите этот шаг, если данные уже загружены.
@@ -91,7 +84,7 @@ python manage.py test projects play
 ```bash
 python -m pip install -r tests/requirements.txt
 python -m unittest discover tests -v
-python -m uvicorn backend.main:app --port 8000
+python launcher_windows.py
 ```
 
 ## Развёртывание Django на сервере

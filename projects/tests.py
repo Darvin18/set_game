@@ -79,3 +79,29 @@ class MeetingTests(TestCase):
         self.anna.is_active = False
         self.anna.save()
         self.assertEqual(self.client.get("/users/edit-profile/").status_code, 302)
+
+    def test_password_change(self):
+        self.anna.set_password("First-secret44")
+        self.anna.save()
+        self.client.force_login(self.anna)
+        data = {"old_password": "First-secret44", "new_password1": "New-pass-8821", "new_password2": "wrong"}
+        url = "/users/change-password/"
+        self.assertTrue(self.client.post(url, data).context["form"].errors)
+        data["new_password2"] = data["new_password1"]
+        self.assertRedirects(self.client.post(url, data), f"/users/{self.anna.pk}/")
+        self.assertTrue(self.client.login(email=self.anna.email, password=data["new_password1"]))
+
+    def test_admin(self):
+        admin = User.objects.create_superuser("admin@example.com", name="Админ", surname="Тест")
+        self.client.force_login(admin)
+        url = "/admin/users/user/"
+        self.assertEqual(self.client.get(url + "add/").status_code, 200)
+        data = {"name": "Иван", "surname": "Котов", "email": "ivan@example.com",
+                "password1": "First-secret44", "password2": "First-secret44"}
+        response = self.client.post(url + "add/", data)
+        self.assertEqual(response.status_code, 302)
+        ivan = User.objects.get(email=data["email"])
+        self.assertTrue(ivan.check_password(data["password1"]))
+        self.assertEqual(self.client.get(f"{url}{ivan.pk}/change/").status_code, 200)
+        self.assertEqual(self.client.get(f"{url}{ivan.pk}/password/").status_code, 200)
+        self.assertEqual(self.client.get(f"/admin/projects/project/{self.meeting.pk}/change/").status_code, 200)

@@ -43,8 +43,8 @@ function updateAdd3Button() {
     addAmount === 0 || boardCards.length + addAmount > 21;
 }
 
-async function syncState() {
-  const state = await api.getState(gameId);
+async function syncState(state) {
+  if (!state) state = await api.getState(gameId);
   boardCards = state.board;
   renderBoard(boardCards);
   applyStats(state);
@@ -55,16 +55,27 @@ function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function startNewGame() {
-  const data = await api.newGame();
-  gameId = data.game_id;
-  selectedIndices = [];
-  foundSets = 0;
-  locked = false;
-  document.getElementById('found-sets').textContent = '0';
-  setMessage('');
-  clearLastSet();
-  await syncState();
+async function startNewGame(restore = false) {
+  if (locked) return;
+  locked = true;
+  try {
+    const savedId = webGame && restore && sessionStorage.getItem(storageKey);
+    const data = savedId ? await api.getState(savedId) : await api.newGame();
+    gameId = data.game_id;
+    if (webGame) sessionStorage.setItem(storageKey, gameId);
+    selectedIndices = [];
+    foundSets = data.found_sets || 0;
+    document.getElementById('found-sets').textContent = foundSets;
+    setMessage('');
+    clearLastSet();
+    const state = await syncState(webGame ? data : null);
+    startTimer(state.elapsed_seconds);
+    if (state.game_over) await endGame(state);
+  } catch (error) {
+    setMessage(error.message + ' Попробуйте начать новую игру.', 'err');
+  } finally {
+    locked = false;
+  }
 }
 
 function toggleSelect(el) {
@@ -83,6 +94,17 @@ function toggleSelect(el) {
 
 async function evaluateSelection() {
   locked = true;
+  try {
+    await checkSelection();
+  } catch (error) {
+    setMessage(error.message, 'err');
+    repaintCards();
+  } finally {
+    locked = false;
+  }
+}
+
+async function checkSelection() {
   const els = selectedIndices.map(i => document.querySelector(`.card[data-index="${i}"]`));
   const trio = selectedIndices.map(i => boardCards[i]);
   const res = await api.checkSet(gameId, selectedIndices);
@@ -95,32 +117,40 @@ async function evaluateSelection() {
     await delay(650);
     const state = await syncState();
     selectedIndices = [];
-    locked = false;
-    if (state.game_over) endGame(state.score);
+    if (state.game_over) await endGame(state);
   } else {
     applyStats(res);
     await delay(650);
     els.forEach(el => el.classList.remove('wrong', 'selected'));
     selectedIndices = [];
-    locked = false;
   }
 }
 
 async function addThree() {
   if (locked || !gameId) return;
+  locked = true;
   try {
     await api.add3(gameId);
     selectedIndices = [];
-    await syncState();
+    const state = await syncState();
     setMessage('');
-  } catch {
-    setMessage('Нельзя добавить карты', 'err');
+    if (state.game_over) await endGame(state);
+  } catch (error) {
+    setMessage(error.message, 'err');
+  } finally {
+    locked = false;
   }
 }
 
 async function showHint() {
   if (locked || !gameId) return;
-  const res = await api.hint(gameId);
+  let res;
+  try {
+    res = await api.hint(gameId);
+  } catch (error) {
+    setMessage(error.message, 'err');
+    return;
+  }
   if (!res.indices) {
     setMessage('Сетов на поле нет — жми «Ещё 3 карты»');
     return;
@@ -156,12 +186,33 @@ function repaintCards() {
   if (lastSetTrio) renderLastSet(lastSetTrio);
 }
 
-function endGame(score) {
+async function endGame(state) {
   stopTimer();
-  const name = prompt(`Игра окончена! Счёт: ${score}. Введите имя для таблицы рекордов:`);
-  if (name) {
-    api.postScore({ name, score, time: elapsedSeconds }).then(refreshLeaderboard);
+  const id = gameId;
+  gameId = null;
+  setMessage(`Партия окончена. Счёт: ${state.score}`, 'ok');
+  if (state.published) {
+    sessionStorage.removeItem(storageKey);
+    return;
   }
+  let entry;
+  if (webGame && !state.guest) {
+    if (!confirm('Сохранить результат в таблице рекордов?')) {
+      sessionStorage.removeItem(storageKey);
+      return;
+    }
+    entry = { game_id: id };
+  } else {
+    const name = prompt(`Игра окончена! Счёт: ${state.score}. Введите имя для таблицы рекордов:`);
+    if (!name?.trim()) {
+      if (webGame) sessionStorage.removeItem(storageKey);
+      return;
+    }
+    entry = webGame ? { game_id: id, name } : { name, score: state.score, time: elapsedSeconds };
+  }
+  await api.postScore(entry);
+  if (webGame) sessionStorage.removeItem(storageKey);
+  await refreshLeaderboard();
 }
 
 function initBoardInteractions() {

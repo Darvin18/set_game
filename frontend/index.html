@@ -4,14 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Set — настольная игра</title>
-  <link rel="icon" href="images/set_cards.png">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="/static/images/set_cards.png">
+  <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <img src="images/set_cards.png" alt="Set" class="logo-img">
+      <img src="/static/images/set_cards.png" alt="Set" class="logo-img">
       <nav class="menu">
+        <a href="/projects/list/" hidden id="back-meetings">К встречам</a>
         <a href="#" id="nav-new-game">Новая игра</a>
         <a href="#" id="nav-rules">Правила</a>
         <a href="#" id="nav-leaderboard">Рекорды</a>
@@ -114,9 +115,9 @@
     </div>
   </div>
 
-  <script src="js/api.js"></script>
-  <script src="js/card.js"></script>
-  <script src="js/board.js"></script>
-  <script src="js/main.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/card.js"></script>
+  <script src="/static/js/board.js"></script>
+  <script src="/static/js/main.js"></script>
 </body>
 </html>

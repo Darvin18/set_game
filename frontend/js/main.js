@@ -1,10 +1,10 @@
 let elapsedSeconds = 0;
 let timerId = null;
 
-function startTimer() {
+function startTimer(seconds = 0) {
   stopTimer();
-  elapsedSeconds = 0;
-  document.getElementById('timer').textContent = '0';
+  elapsedSeconds = seconds;
+  document.getElementById('timer').textContent = seconds;
   timerId = setInterval(() => {
     elapsedSeconds++;
     document.getElementById('timer').textContent = elapsedSeconds;
@@ -28,8 +28,12 @@ async function refreshLeaderboard() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  startNewGame();
-  startTimer();
+  if (webGame) {
+    const back = document.getElementById('back-meetings');
+    back.hidden = false;
+    if (meetingId) back.href = '/projects/' + encodeURIComponent(meetingId) + '/';
+  }
+  startNewGame(true);
   initBoardInteractions();
 
   const open = id => document.getElementById(id).classList.remove('hidden');
@@ -48,7 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const restart = e => {
     if (e) e.preventDefault();
     startNewGame();
-    startTimer();
   };
 
   document.getElementById('btn-customize').addEventListener('click', () => {

@@ -19,4 +19,5 @@ app.include_router(game_router, prefix="/api")
 app.include_router(score_router, prefix="/api")
 
 frontend_path = Path(__file__).resolve().parent.parent / "frontend"
+app.mount("/static", StaticFiles(directory=frontend_path), name="assets")
 app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")

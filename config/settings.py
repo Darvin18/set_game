@@ -18,6 +18,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "users",
     "projects",
+    "play",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

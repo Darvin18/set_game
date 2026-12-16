@@ -1,8 +1,15 @@
+from .card import Card
 from .deck import Deck
 from .rules import is_set, find_sets
 
 class GameSession:
-    def __init__(self):
+    def __init__(self, state=None):
+        if state is not None:
+            self.deck = Deck(state["deck"])
+            self.board = [Card(**card) for card in state["board"]]
+            self.score = state["score"]
+            self.found_sets = state["found_sets"]
+            return
         self.deck = Deck()
         self.board = self.deck.draw(12)
         self.score = 0

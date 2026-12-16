@@ -7,6 +7,7 @@ from django.views.generic import RedirectView
 home = RedirectView.as_view(pattern_name="meetings")
 urlpatterns = [
     path("", home),
+    path("", include("play.urls")),
     path("project/list/", home),
     path("admin/", admin.site.urls),
     path("users/", include("users.urls")),

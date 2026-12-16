@@ -37,7 +37,18 @@ def start_local_database(host):
     if not pg_ctl.is_file():
         pg_ctl = shutil.which("pg_ctl")
     if not pg_ctl:
-        sys.exit(f"Для запуска локальной базы нужен pg_ctl из PostgreSQL {version}.")
+        # PyCharm в Flatpak видит сокет базы, но не видит системный pg_ctl.
+        from django.db import OperationalError, connection
+
+        try:
+            connection.ensure_connection()
+        except OperationalError:
+            sys.exit(
+                f"Локальная PostgreSQL {version} недоступна. "
+                "Запустите базу и повторите запуск SET."
+            )
+        connection.close()
+        return
 
     command = [pg_ctl, "-D", data]
     status = subprocess.run([*command, "status"], stdout=subprocess.DEVNULL)
@@ -84,6 +95,7 @@ def main():
     load_dotenv(ROOT / ".env")
     if not os.getenv("SECRET_KEY"):
         sys.exit("Заполните .env по примеру .env.example. Инструкция в README.md.")
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
     start_local_database(os.getenv("DB_HOST"))
     print(f"Встречи SET — {URL}", flush=True)
     if site_ready():
@@ -93,7 +105,6 @@ def main():
 
     if not args.no_browser:
         threading.Thread(target=open_when_ready, daemon=True).start()
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
     execute_from_command_line(["manage.py", "runserver", f"{HOST}:{PORT}", "--noreload"])
 
 

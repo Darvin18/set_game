@@ -29,10 +29,9 @@
         {% include "heart.html" with marked=saved %}
       </div>
       {% include "person.html" with player=project.owner %}
-      <div class="description">
-        {{ project.description|linebreaks }}
-        {% if project.github_url %}<a href="{{ project.github_url }}">GitHub</a>{% endif %}
-      </div>
+      {% if project.description %}
+        <div class="description">{{ project.description|linebreaks }}</div>
+      {% endif %}
     </article>
     {% if user == project.owner %}
       <h2>Участники</h2>

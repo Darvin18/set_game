@@ -1,6 +1,6 @@
 from django.db import models
 
-from users.models import User, check_github
+from users.models import User
 
 
 class Project(models.Model):
@@ -8,7 +8,6 @@ class Project(models.Model):
 
     name = models.CharField("Название", max_length=200)
     description = models.TextField("Описание", blank=True)
-    github_url = models.URLField("GitHub", blank=True, validators=[check_github])
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="owned_projects")
     participants = models.ManyToManyField(User, related_name="participated_projects", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

@@ -13,7 +13,7 @@ from .models import Project
 class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
-        fields = ["name", "description", "github_url", "status"]
+        fields = ["name", "description", "status"]
 
 
 def meetings(request, only_favorites=False):

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<article class="panel">
+  <div class="row">
+    <span class="{{ project.status }}">Запись {{ project.get_status_display|lower }}</span>
+    <time>{{ project.created_at|date:"d.m.Y" }}</time>
+    {% include "heart.html" with marked=saved %}
+  </div>
+  <h1>{{ project.name }}</h1>
+  {% include "person.html" with player=project.owner %}
+  {{ project.description|linebreaks }}
+  {% if project.github_url %}<a href="{{ project.github_url }}">GitHub</a>{% endif %}
+  <div class="actions">
+    {% if joined %}
+      <a class="button primary" href="/play/?project_id={{ project.pk }}">{% if project.status == 'open' %}Играть в SET{% else %}Продолжить партию{% endif %}</a>
+    {% endif %}
+    {% if user == project.owner %}
+      <a class="button" href="{% url 'edit' project.pk %}">Редактировать</a>
+      {% if project.status == "open" %}<button data-post="{% url 'complete' project.pk %}">Закрыть запись</button>{% endif %}
+    {% elif project.status == "open" %}
+      {% if user.is_authenticated %}
+        <button data-post="{% url 'participate' project.pk %}">{% if joined %}Отказаться от участия{% else %}Участвовать{% endif %}</button>
+      {% else %}<a class="button" href="{% url 'login' %}">Войти для участия</a>{% endif %}
+    {% endif %}
+    <button id="share">Поделиться</button>
+  </div>
+</article>
+{% if user == project.owner %}
+  <h2>Участники</h2>
+  <div class="grid">
+    {% for player in project.participants.all %}
+      <div class="panel">{% include "person.html" %}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

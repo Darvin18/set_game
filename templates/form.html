@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<form class="panel narrow" method="post" enctype="multipart/form-data">
+  <h1>{{ title }}</h1>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="primary">{{ button|default:"Сохранить" }}</button>
+  {% if request.resolver_match.url_name == "login" %}
+    <a href="{% url 'register' %}">Создать аккаунт</a>
+  {% endif %}
+</form>
+{% endblock %}

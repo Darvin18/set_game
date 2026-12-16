@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Встречи{% endblock %} · SET</title>
+  <link rel="icon" href="{% static 'images/set_cards.png' %}">
+  <link rel="stylesheet" href="{% static 'club.css' %}">
+  <script defer src="{% static 'club.js' %}"></script>
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="{% url 'meetings' %}"><img src="{% static 'images/set_cards.png' %}" alt="SET"></a>
+    <a href="{% url 'meetings' %}">Встречи</a>
+    <a href="{% url 'players' %}">Игроки</a>
+    {% if user.is_authenticated %}<a href="{% url 'favorites' %}">Избранное</a>{% endif %}
+    <a class="quick" href="/play/">Быстрая игра</a>
+    {% if user.is_authenticated %}
+      <details class="account">
+        <summary>{{ user.name }}</summary>
+        <div>
+          <a href="{% url 'profile' user.pk %}">Мой профиль</a>
+          <a href="{% url 'change_password' %}">Сменить пароль</a>
+          {% if user.is_staff %}<a href="/admin/">Администрирование</a>{% endif %}
+          <a href="{% url 'logout' %}">Выйти</a>
+        </div>
+      </details>
+    {% else %}
+      <a href="{% url 'login' %}">Вход</a>
+      <a href="{% url 'register' %}">Регистрация</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% if user.is_authenticated %}{% csrf_token %}{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -11,3 +11,9 @@ dist/
 build/
 installer/output/
 /leaderboard.db*
+
+.venv-web/
+.pgdata/
+.env
+media/
+staticfiles/

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Игроки{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>Игроки</h1>
+  {% if user.is_authenticated %}
+    <form class="filters">
+      <select name="filter" aria-label="Отбор игроков" onchange="this.form.submit()">
+        <option value="">Все игроки</option>
+        <option value="favorite_authors" {% if active == 'favorite_authors' %}selected{% endif %}>Авторы избранных встреч</option>
+        <option value="joined_authors" {% if active == 'joined_authors' %}selected{% endif %}>Организаторы моих игр</option>
+        <option value="interested_users" {% if active == 'interested_users' %}selected{% endif %}>Кому понравились мои встречи</option>
+        <option value="my_participants" {% if active == 'my_participants' %}selected{% endif %}>Участники моих встреч</option>
+      </select>
+      {% if active %}<a href="{% url 'players' %}">Сбросить</a>{% endif %}
+    </form>
+  {% endif %}
+</div>
+<div class="grid">
+  {% for player in page %}
+    <article class="panel">
+      {% include "person.html" %}
+      <details><summary>Посмотреть контакты</summary>{% include "contacts.html" %}</details>
+    </article>
+  {% empty %}<p>По этому фильтру игроков пока нет.</p>{% endfor %}
+</div>
+{% include "pagination.html" %}
+{% endblock %}

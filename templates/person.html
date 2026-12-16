@@ -1,0 +1,4 @@
+<a class="person" href="{% url 'profile' player.pk %}">
+  <img src="{{ player.avatar.url }}" width="36" height="36" alt="">
+  {{ player.name }} {{ player.surname }}
+</a>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ player }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="row">
+    <img class="portrait" src="{{ player.avatar.url }}" width="96" height="96" alt="">
+    <h1>{{ player }}</h1>
+    <button id="share">Поделиться</button>
+  </div>
+  {{ player.about|linebreaks }}
+  {% include "contacts.html" %}
+  {% if user == player %}
+    <div class="actions">
+      <a class="button" href="{% url 'edit_profile' %}">Редактировать профиль</a>
+      <a class="button primary" href="{% url 'create' %}">Создать встречу</a>
+    </div>
+  {% endif %}
+</section>
+<h2>Встречи игрока</h2>
+<div class="grid">
+  {% for project in player.owned_projects.all %}
+    <a class="panel" href="{% url 'detail' project.pk %}">{{ project.name }}</a>
+  {% empty %}<p>У игрока пока нет встреч.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% if user.is_authenticated %}
+  <button class="heart" data-post="{% url 'favorite' project.pk %}" aria-label="Избранное"
+          aria-pressed="{{ marked|yesno:'true,false' }}">{% if marked %}♥{% else %}♡{% endif %}</button>
+{% else %}
+  <a class="heart" href="{% url 'login' %}" title="Войдите, чтобы добавить в избранное">♡</a>
+{% endif %}

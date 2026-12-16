@@ -1,3 +1,12 @@
+// На страницах встреч используем фон, выбранный на игровой доске.
+const background = localStorage.getItem('custom-bg');
+if (background) {
+  document.body.style.backgroundImage = `url("${background}")`;
+  document.body.style.backgroundSize = 'cover';
+  document.body.style.backgroundPosition = 'center';
+  document.body.style.backgroundAttachment = 'fixed';
+}
+
 document.querySelectorAll('[data-post]').forEach(button => {
   button.onclick = async () => {
     button.disabled = true;

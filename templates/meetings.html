@@ -1,38 +1,40 @@
 {% extends "base.html" %}
 {% block title %}{% if only_favorites %}Избранное{% else %}Встречи{% endif %}{% endblock %}
 {% block content %}
-<div class="row">
-  <h1>{% if only_favorites %}Избранное{% else %}Встречи SET{% endif %}</h1>
-  {% if user.is_authenticated %}<a class="button primary" href="{% url 'create' %}">Создать встречу</a>{% endif %}
-</div>
-<div class="grid {% if only_favorites %}favorites{% endif %}">
-  {% for project in page %}
-    <article class="panel meeting">
-      <div class="row">
-        <span class="{{ project.status }}">Запись {{ project.get_status_display|lower }}</span>
-        {% if project.pk in saved %}
-          {% include "heart.html" with marked=True %}
+<section class="game-panel catalog">
+  <div class="row toolbar">
+    <h1>{% if only_favorites %}Избранное{% else %}Встречи SET{% endif %}</h1>
+    {% if user.is_authenticated %}<a class="btn" href="{% url 'create' %}">Создать встречу</a>{% endif %}
+  </div>
+  <div class="grid meetings {% if only_favorites %}favorites{% endif %}">
+    {% for project in page %}
+      <article class="panel meeting">
+        <div class="row">
+          <span class="{{ project.status }}">Запись {{ project.get_status_display|lower }}</span>
+          {% if project.pk in saved %}
+            {% include "heart.html" with marked=True %}
+          {% else %}
+            {% include "heart.html" with marked=False %}
+          {% endif %}
+        </div>
+        <h2><a href="{% url 'detail' project.pk %}">{{ project.name }}</a></h2>
+        <p>{{ project.description|truncatechars:130 }}</p>
+        {% include "person.html" with player=project.owner %}
+        <time>{{ project.created_at|date:"d.m.Y" }}</time>
+      </article>
+    {% empty %}
+      <section class="panel empty">
+        {% if only_favorites %}
+          <h2>Здесь появятся сохранённые встречи</h2>
+          <a href="{% url 'meetings' %}">Выбрать встречу</a>
         {% else %}
-          {% include "heart.html" with marked=False %}
+          <h2>Пока нет встреч</h2>
+          {% if user.is_authenticated %}Создайте первую встречу и поделитесь ссылкой.
+          {% else %}<a href="{% url 'login' %}">Войдите</a>, чтобы создать первую встречу.{% endif %}
         {% endif %}
-      </div>
-      <h2><a href="{% url 'detail' project.pk %}">{{ project.name }}</a></h2>
-      <p>{{ project.description|truncatechars:130 }}</p>
-      {% include "person.html" with player=project.owner %}
-      <time>{{ project.created_at|date:"d.m.Y" }}</time>
-    </article>
-  {% empty %}
-    <section class="panel empty">
-      {% if only_favorites %}
-        <h2>Здесь появятся сохранённые встречи</h2>
-        <a href="{% url 'meetings' %}">Выбрать встречу</a>
-      {% else %}
-        <h2>Пока нет встреч</h2>
-        {% if user.is_authenticated %}Создайте первую встречу и поделитесь ссылкой.
-        {% else %}<a href="{% url 'login' %}">Войдите</a>, чтобы создать первую встречу.{% endif %}
-      {% endif %}
-    </section>
-  {% endfor %}
-</div>
-{% include "pagination.html" %}
+      </section>
+    {% endfor %}
+  </div>
+  {% include "pagination.html" %}
+</section>
 {% endblock %}
